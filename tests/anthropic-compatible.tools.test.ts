@@ -874,3 +874,19 @@ describe("anthropic-compatible conversation history normalization", () => {
     });
   });
 });
+
+describe("anthropic-compatible promptCacheKey", () => {
+  test("never sends prompt_cache_key, which the Messages API rejects", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const fetcher = (async (_input, init) => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return jsonResponse({ content: [{ type: "text", text: "ok" }], stop_reason: "end_turn" });
+    }) as typeof fetch;
+    const adapter = createAnthropicCompatibleAdapter({ baseURL: "https://example.com", model: "m", fetcher });
+
+    const out = await adapter.complete({ prompt: "hi", promptCacheKey: "conv-1" });
+
+    expect(out.text).toBe("ok");
+    expect(bodies[0]).not.toHaveProperty("prompt_cache_key");
+  });
+});

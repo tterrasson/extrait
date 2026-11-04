@@ -116,6 +116,7 @@ function buildResponsesBody(
     ...(topLogprobs !== undefined
       ? { top_logprobs: topLogprobs, include: withResponsesLogprobsInclude(configuredInclude) }
       : {}),
+    ...(request.promptCacheKey !== undefined ? { prompt_cache_key: request.promptCacheKey } : {}),
     ...cleanUndefined(overrides),
   });
 }

@@ -210,6 +210,7 @@ function buildChatCompletionsBody(
       ? { max_tokens: undefined, max_completion_tokens: request.maxTokens }
       : {}),
     ...(topLogprobs !== undefined ? { logprobs: true, top_logprobs: topLogprobs } : {}),
+    ...(request.promptCacheKey !== undefined ? { prompt_cache_key: request.promptCacheKey } : {}),
     ...cleanUndefined(overrides),
   });
 }

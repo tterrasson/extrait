@@ -260,6 +260,7 @@ const result = await llm.structured(
     request: {
       signal: AbortSignal.timeout(30_000),  // optional AbortSignal
       reasoningEffort: "medium",            // optional reasoning effort hint
+      promptCacheKey: "user-42",            // optional prompt cache key (OpenAI adapters only)
     },
     timeout: {
       request: 30_000,  // ms per LLM HTTP request
@@ -450,6 +451,12 @@ for (const token of result.logprobs?.content ?? []) {
 On `openai-compatible` (Responses API) this sends `top_logprobs` and automatically adds the `message.output_text.logprobs` include; on `openai-compatible-legacy` it sends `logprobs: true` + `top_logprobs`. Streaming accumulates logprobs across chunks. Anthropic has no logprobs API, so `anthropic-compatible` never returns them.
 
 Some Responses-dialect servers (e.g. llama.cpp) also require the Chat Completions-style flag; pass it through `transport.defaultBody: { logprobs: true }`. See [examples/logprobs.ts](examples/logprobs.ts).
+
+### Prompt Cache Key
+
+`openai-compatible` and `openai-compatible-legacy` send `request.promptCacheKey` as `prompt_cache_key`. For OpenAI models before GPT-5.6, a stable key can improve routing for requests with a shared prefix. Cache reuse still depends on factors such as prefix eligibility and server load. On GPT-5.6 and later, OpenAI routes requests automatically and the key can separate cache accounting by customer or user. See the [OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).
+
+`anthropic-compatible` ignores `request.promptCacheKey`. Use `request.body` to pass native fields such as Anthropic's `cache_control` when the target endpoint supports them.
 
 ### Images (multimodal)
 

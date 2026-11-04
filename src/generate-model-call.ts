@@ -45,6 +45,7 @@ export async function callModel<TSnapshot, TTraceEvent>(
     reasoningEffort: options.request?.reasoningEffort,
     maxTokens: options.request?.maxTokens,
     topLogprobs: options.request?.topLogprobs,
+    promptCacheKey: options.request?.promptCacheKey,
     mcpClients: options.request?.mcpClients,
     toolChoice: options.request?.toolChoice,
     parallelToolCalls: options.request?.parallelToolCalls,

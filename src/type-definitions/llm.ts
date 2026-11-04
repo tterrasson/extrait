@@ -92,6 +92,13 @@ export interface LLMRequest {
   maxTokens?: number;
   /** Number of most likely tokens to return with each generated token (0-20). */
   topLogprobs?: number;
+  /**
+   * Sent as `prompt_cache_key` by both OpenAI adapters. On OpenAI models
+   * before GPT-5.6, a stable key can improve cache routing for shared prefixes.
+   * On GPT-5.6 and later, routing is automatic and the key can separate cache
+   * accounting by group. The Anthropic adapter ignores this option.
+   */
+  promptCacheKey?: string;
   mcpClients?: MCPToolClient[];
   toolChoice?: LLMToolChoice;
   parallelToolCalls?: boolean;

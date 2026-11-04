@@ -859,3 +859,58 @@ describe("openai-compatible Responses tool-message conversion", () => {
     ]);
   });
 });
+
+describe("promptCacheKey", () => {
+  const captureBody = (respond: () => Response) => {
+    const bodies: Record<string, unknown>[] = [];
+    const fetcher = (async (_input, init) => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return respond();
+    }) as typeof fetch;
+    return { bodies, fetcher };
+  };
+
+  test("Responses adapter sends it as prompt_cache_key", async () => {
+    const { bodies, fetcher } = captureBody(() =>
+      jsonResponse({
+        status: "completed",
+        output: [{ type: "message", content: [{ type: "output_text", text: "ok" }] }],
+      }),
+    );
+    const adapter = createOpenAICompatibleAdapter({ baseURL: "https://example.com", model: "m", fetcher });
+
+    await adapter.complete({ prompt: "hi", promptCacheKey: "conv-1" });
+
+    expect(bodies[0]).toMatchObject({ prompt_cache_key: "conv-1" });
+  });
+
+  test("Chat Completions adapter sends it as prompt_cache_key", async () => {
+    const { bodies, fetcher } = captureBody(() =>
+      jsonResponse({ choices: [{ message: { role: "assistant", content: "ok" }, finish_reason: "stop" }] }),
+    );
+    const adapter = createOpenAICompatibleLegacyAdapter({
+      baseURL: "https://example.com",
+      model: "m",
+      fetcher,
+    });
+
+    await adapter.complete({ prompt: "hi", promptCacheKey: "conv-1" });
+
+    expect(bodies[0]).toMatchObject({ prompt_cache_key: "conv-1" });
+  });
+
+  test("is omitted when unset", async () => {
+    const { bodies, fetcher } = captureBody(() =>
+      jsonResponse({ choices: [{ message: { role: "assistant", content: "ok" }, finish_reason: "stop" }] }),
+    );
+    const adapter = createOpenAICompatibleLegacyAdapter({
+      baseURL: "https://example.com",
+      model: "m",
+      fetcher,
+    });
+
+    await adapter.complete({ prompt: "hi" });
+
+    expect(bodies[0]).not.toHaveProperty("prompt_cache_key");
+  });
+});

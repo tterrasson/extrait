@@ -75,6 +75,14 @@ describe("generate", () => {
     expect(result.logprobs).toEqual({ content: [{ token: "yes", logprob: -0.1 }] });
   });
 
+  test("forwards request.promptCacheKey to the adapter request", async () => {
+    const model = new MockAdapter({ text: "ok" });
+
+    await generate(model, "Say ok", { request: { promptCacheKey: "conv-1" } });
+
+    expect(model.requests[0]).toMatchObject({ promptCacheKey: "conv-1" });
+  });
+
   test("forwards request.reasoningEffort to the adapter request", async () => {
     const model = new MockAdapter({
       text: "Hello world",
